@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from "fs-extra"
+import { existsSync, readdirSync } from "node:fs"
 import { join, relative, resolve } from "./path"
 
 /**

@@ -1,5 +1,5 @@
 import { resolvePackagePath } from "./resolvePackagePath"
-import { mkdirpSync, writeFileSync } from "fs-extra"
+import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "./path"
 import { dirSync } from "tmp"
 
@@ -19,7 +19,7 @@ describe("resolvePackagePath", () => {
 
   it("returns the original path when the package exists at the expected location", () => {
     const pkgDir = join(tmpDir, "node_modules", "some-package")
-    mkdirpSync(pkgDir)
+    mkdirSync(pkgDir, { recursive: true })
     writeFileSync(join(pkgDir, "package.json"), '{"version":"1.0.0"}')
 
     const result = resolvePackagePath({
@@ -40,7 +40,7 @@ describe("resolvePackagePath", () => {
       "node_modules",
       "some-package",
     )
-    mkdirpSync(storeDir)
+    mkdirSync(storeDir, { recursive: true })
     writeFileSync(join(storeDir, "package.json"), '{"version":"1.0.0"}')
 
     const result = resolvePackagePath({
@@ -72,8 +72,8 @@ describe("resolvePackagePath", () => {
       "node_modules",
       "pkg",
     )
-    mkdirpSync(storeDir1)
-    mkdirpSync(storeDir2)
+    mkdirSync(storeDir1, { recursive: true })
+    mkdirSync(storeDir2, { recursive: true })
     writeFileSync(join(storeDir1, "package.json"), '{"version":"1.0.0"}')
     writeFileSync(join(storeDir2, "package.json"), '{"version":"2.0.0"}')
 
@@ -97,7 +97,7 @@ describe("resolvePackagePath", () => {
       "@scope",
       "pkg",
     )
-    mkdirpSync(storeDir)
+    mkdirSync(storeDir, { recursive: true })
     writeFileSync(join(storeDir, "package.json"), '{"version":"1.0.0"}')
 
     const result = resolvePackagePath({
@@ -135,7 +135,7 @@ describe("resolvePackagePath", () => {
   it("resolves nested package from .store", () => {
     // Simulate: parent exists but nested dep doesn't at expected path
     const parentDir = join(tmpDir, "node_modules", "parent")
-    mkdirpSync(parentDir)
+    mkdirSync(parentDir, { recursive: true })
 
     // The nested dep is in .store
     const storeDir = join(
@@ -146,7 +146,7 @@ describe("resolvePackagePath", () => {
       "node_modules",
       "child",
     )
-    mkdirpSync(storeDir)
+    mkdirSync(storeDir, { recursive: true })
     writeFileSync(join(storeDir, "package.json"), '{"version":"1.0.0"}')
 
     const result = resolvePackagePath({
@@ -164,11 +164,11 @@ describe("resolvePackagePath", () => {
   it("resolves from ancestor node_modules (monorepo hoisting)", () => {
     // Simulate monorepo: appPath is packages/a, package is hoisted to root
     const workspaceDir = join(tmpDir, "packages", "a")
-    mkdirpSync(workspaceDir)
+    mkdirSync(workspaceDir, { recursive: true })
 
     // Package is hoisted to root node_modules
     const hoistedDir = join(tmpDir, "node_modules", "foo")
-    mkdirpSync(hoistedDir)
+    mkdirSync(hoistedDir, { recursive: true })
     writeFileSync(join(hoistedDir, "package.json"), '{"version":"1.0.0"}')
 
     const result = resolvePackagePath({
@@ -182,10 +182,10 @@ describe("resolvePackagePath", () => {
 
   it("resolves scoped package from ancestor node_modules", () => {
     const workspaceDir = join(tmpDir, "packages", "a")
-    mkdirpSync(workspaceDir)
+    mkdirSync(workspaceDir, { recursive: true })
 
     const hoistedDir = join(tmpDir, "node_modules", "@scope", "bar")
-    mkdirpSync(hoistedDir)
+    mkdirSync(hoistedDir, { recursive: true })
     writeFileSync(join(hoistedDir, "package.json"), '{"version":"2.0.0"}')
 
     const result = resolvePackagePath({
@@ -199,7 +199,7 @@ describe("resolvePackagePath", () => {
 
   it("prefers .store over ancestor node_modules", () => {
     const workspaceDir = join(tmpDir, "packages", "a")
-    mkdirpSync(workspaceDir)
+    mkdirSync(workspaceDir, { recursive: true })
 
     // Package in .store under workspace
     const storeDir = join(
@@ -210,12 +210,12 @@ describe("resolvePackagePath", () => {
       "node_modules",
       "foo",
     )
-    mkdirpSync(storeDir)
+    mkdirSync(storeDir, { recursive: true })
     writeFileSync(join(storeDir, "package.json"), '{"version":"1.0.0"}')
 
     // Also in ancestor node_modules
     const hoistedDir = join(tmpDir, "node_modules", "foo")
-    mkdirpSync(hoistedDir)
+    mkdirSync(hoistedDir, { recursive: true })
     writeFileSync(join(hoistedDir, "package.json"), '{"version":"1.0.0"}')
 
     const result = resolvePackagePath({
